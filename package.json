@@ -57,7 +57,7 @@
     "@playwright/test": "^1.65.1",
     "acorn": "^8.19.0",
     "chrome-launcher": "^1.2.3",
-    "lighthouse": "^13.6.0",
+    "lighthouse": "^13.7.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-singlefile": "^2.3.4"
