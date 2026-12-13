@@ -2,14 +2,14 @@ var BookIndex = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// \0rolldown/runtime.js
 	var __defProp = Object.defineProperty;
-	var __exportAll = (all, no_symbols) => {
-		let target = {};
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
 		for (var name in all) __defProp(target, name, {
 			get: all[name],
 			enumerable: true
 		});
-		if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
-		return target;
+		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return flags & 2 ? target : Object.preventExtensions(target);
 	};
 	// src/runtime/core/state.js
 	var state_exports = /* @__PURE__ */ __exportAll({
@@ -640,15 +640,15 @@ var BookIndex = (function(exports) {
 	}
 	function deterministicUnitFromString$1(text, salt = 0) {
 		const src = String(text || "");
-		let h = (2166136261 ^ salt >>> 0) >>> 0;
+		let h = (0x811c9dc5 ^ salt >>> 0) >>> 0;
 		for (let i = 0; i < src.length; i++) {
 			h ^= src.charCodeAt(i);
 			h = Math.imul(h, 16777619);
 		}
 		h ^= h >>> 13;
-		h = Math.imul(h, 1274126177);
+		h = Math.imul(h, 0x4bf19f61);
 		h ^= h >>> 16;
-		return (h >>> 0) / 4294967295;
+		return (h >>> 0) / 0xffffffff;
 	}
 	function getDataSignature$1() {
 		if (!APP_DATA$1) return "none";
@@ -3039,13 +3039,13 @@ var BookIndex = (function(exports) {
 	}
 	function hashString32(text) {
 		const src = String(text || "");
-		let h = 2166136261;
+		let h = 0x811c9dc5;
 		for (let i = 0; i < src.length; i++) {
 			h ^= src.charCodeAt(i);
 			h = Math.imul(h, 16777619);
 		}
 		h ^= h >>> 15;
-		h = Math.imul(h, 2246822519);
+		h = Math.imul(h, 0x85ebca77);
 		h ^= h >>> 13;
 		return h >>> 0;
 	}
@@ -4446,8 +4446,7 @@ var BookIndex = (function(exports) {
 		if (input) safeSetAttr(input, "aria-expanded", "true");
 		box.querySelectorAll(".header-search-item").forEach((row) => {
 			row.onclick = () => {
-				const m = (box._matches || [])[parseInt(row.dataset.idx || "0", 10)];
-				openGlobalSearchMatch(m);
+				openGlobalSearchMatch((box._matches || [])[parseInt(row.dataset.idx || "0", 10)]);
 			};
 		});
 	}
@@ -10387,10 +10386,7 @@ var BookIndex = (function(exports) {
 				() => navigateToItem("names", stats?.earliest_person?.head || ""),
 				() => openTopFamily()
 			];
-			for (let i = 0; i < factRows.length && i < factActions.length; i++) {
-				const row = factRows[i];
-				bindActionWithKeyboard(row, factActions[i]);
-			}
+			for (let i = 0; i < factRows.length && i < factActions.length; i++) bindActionWithKeyboard(factRows[i], factActions[i]);
 		}
 		const recentBox = document.getElementById("home-recent-items");
 		if (recentBox && recentItems.length) {

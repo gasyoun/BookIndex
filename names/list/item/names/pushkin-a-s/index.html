@@ -17,7 +17,7 @@
 <meta name="citation_language" content="ru" />
 <meta name="citation_publisher" content="BookIndex Digital Humanities Project" />
 <meta name="citation_technical_report_number" content="v4.3.1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E/4HjrZVtGxrtvRYm3cfin5KaE5aeJWknjkZOytjZO8=' 'sha256-RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=' 'sha256-K1SPykMBldADh5gh64GOx3bh9wUjYOhsK+R3BSmXRIQ=' 'sha256-jJMz0l5iwBvF32VgUGOeBQISjMTDvuKf4sto6j8GZgA='; worker-src 'self' blob:; style-src 'self' 'sha256-GB7KCH3nrzNWhQ1hI1NuXjHI2y3bXLy3b7gQiJe4lY0='; style-src-elem 'self' 'sha256-GB7KCH3nrzNWhQ1hI1NuXjHI2y3bXLy3b7gQiJe4lY0='; style-src-attr 'none'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data: https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E/4HjrZVtGxrtvRYm3cfin5KaE5aeJWknjkZOytjZO8=' 'sha256-RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=' 'sha256-pj8T997P4tGDKqoXnxobvVoK+PGzAUgkKgxfLlxROuA=' 'sha256-0Jd3nw/IXBVqp6uFO3U3cRikikyejsIxh/lteodKlyM='; worker-src 'self' blob:; style-src 'self' 'sha256-GB7KCH3nrzNWhQ1hI1NuXjHI2y3bXLy3b7gQiJe4lY0='; style-src-elem 'self' 'sha256-GB7KCH3nrzNWhQ1hI1NuXjHI2y3bXLy3b7gQiJe4lY0='; style-src-attr 'none'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data: https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#5a3818">
 <meta name="color-scheme" content="light">
 <meta name="application-name" content="BookIndex">
@@ -6772,7 +6772,7 @@
 {
   "mode": "modules",
   "version": 1,
-  "build_id": "6cb7b74223ae",
+  "build_id": "d9ffba0a2237",
   "base_url": "./data/modules/",
   "modules": [
     {
@@ -6939,14 +6939,14 @@ var BookIndex = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// \0rolldown/runtime.js
 	var __defProp = Object.defineProperty;
-	var __exportAll = (all, no_symbols) => {
-		let target = {};
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
 		for (var name in all) __defProp(target, name, {
 			get: all[name],
 			enumerable: true
 		});
-		if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
-		return target;
+		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return flags & 2 ? target : Object.preventExtensions(target);
 	};
 	// src/runtime/core/state.js
 	var state_exports = /* @__PURE__ */ __exportAll({
@@ -7090,7 +7090,7 @@ var BookIndex = (function(exports) {
 	var APP_DATA_GLOBAL_FALLBACK_KEY = "__APP_DATA_STRING__";
 	var APP_DATA_MODULES_BASE_URL = "./data/modules/";
 	var KWIC_MAX_ROWS$1 = 1200;
-	var APP_BUILD_ID$1 = "6cb7b74223ae";
+	var APP_BUILD_ID$1 = "d9ffba0a2237";
 	var NORMALIZE_CACHE_LIMIT = 5e3;
 	var APP_DATA$1 = null;
 	var LABELS$1 = null;
@@ -7577,15 +7577,15 @@ var BookIndex = (function(exports) {
 	}
 	function deterministicUnitFromString$1(text, salt = 0) {
 		const src = String(text || "");
-		let h = (2166136261 ^ salt >>> 0) >>> 0;
+		let h = (0x811c9dc5 ^ salt >>> 0) >>> 0;
 		for (let i = 0; i < src.length; i++) {
 			h ^= src.charCodeAt(i);
 			h = Math.imul(h, 16777619);
 		}
 		h ^= h >>> 13;
-		h = Math.imul(h, 1274126177);
+		h = Math.imul(h, 0x4bf19f61);
 		h ^= h >>> 16;
-		return (h >>> 0) / 4294967295;
+		return (h >>> 0) / 0xffffffff;
 	}
 	function getDataSignature$1() {
 		if (!APP_DATA$1) return "none";
@@ -8016,8 +8016,8 @@ var BookIndex = (function(exports) {
 		const base = String(manifest && manifest.base_url || "./data/modules/");
 		const rootUrl = typeof document !== "undefined" && document.baseURI ? document.baseURI : typeof location !== "undefined" && location.href ? location.href : "http://localhost/";
 		const url = new URL(String(file || ""), new URL(base, rootUrl));
-		const buildId = String(manifest && manifest.build_id || "6cb7b74223ae").trim();
-		if (buildId && buildId !== "6cb7b74223ae") url.searchParams.set("v", buildId);
+		const buildId = String(manifest && manifest.build_id || "d9ffba0a2237").trim();
+		if (buildId && buildId !== "d9ffba0a2237") url.searchParams.set("v", buildId);
 		return url.href;
 	}
 	async function fetchAppDataModule(manifest, file) {
@@ -9976,13 +9976,13 @@ var BookIndex = (function(exports) {
 	}
 	function hashString32(text) {
 		const src = String(text || "");
-		let h = 2166136261;
+		let h = 0x811c9dc5;
 		for (let i = 0; i < src.length; i++) {
 			h ^= src.charCodeAt(i);
 			h = Math.imul(h, 16777619);
 		}
 		h ^= h >>> 15;
-		h = Math.imul(h, 2246822519);
+		h = Math.imul(h, 0x85ebca77);
 		h ^= h >>> 13;
 		return h >>> 0;
 	}
@@ -11383,8 +11383,7 @@ var BookIndex = (function(exports) {
 		if (input) safeSetAttr(input, "aria-expanded", "true");
 		box.querySelectorAll(".header-search-item").forEach((row) => {
 			row.onclick = () => {
-				const m = (box._matches || [])[parseInt(row.dataset.idx || "0", 10)];
-				openGlobalSearchMatch(m);
+				openGlobalSearchMatch((box._matches || [])[parseInt(row.dataset.idx || "0", 10)]);
 			};
 		});
 	}
@@ -11961,7 +11960,7 @@ var BookIndex = (function(exports) {
 		if (typeof window === "undefined" || typeof navigator === "undefined") return;
 		if (!("serviceWorker" in navigator)) return;
 		const buildIdRaw = String(APP_BUILD_ID || "").trim();
-		const swUrl = `./sw.js?v=${encodeURIComponent(buildIdRaw && buildIdRaw !== "6cb7b74223ae" ? buildIdRaw : "dev")}`;
+		const swUrl = `./sw.js?v=${encodeURIComponent(buildIdRaw && buildIdRaw !== "d9ffba0a2237" ? buildIdRaw : "dev")}`;
 		const register = () => {
 			const hadController = !!navigator.serviceWorker.controller;
 			navigator.serviceWorker.register(swUrl, {
@@ -17324,10 +17323,7 @@ var BookIndex = (function(exports) {
 				() => navigateToItem("names", stats?.earliest_person?.head || ""),
 				() => openTopFamily()
 			];
-			for (let i = 0; i < factRows.length && i < factActions.length; i++) {
-				const row = factRows[i];
-				bindActionWithKeyboard(row, factActions[i]);
-			}
+			for (let i = 0; i < factRows.length && i < factActions.length; i++) bindActionWithKeyboard(factRows[i], factActions[i]);
 		}
 		const recentBox = document.getElementById("home-recent-items");
 		if (recentBox && recentItems.length) {
