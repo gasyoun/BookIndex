@@ -53,13 +53,13 @@
     "build:all": "npm run build:runtime && npm run build"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.65.1",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "acorn": "^8.19.0",
     "chrome-launcher": "^1.2.3",
-    "lighthouse": "^13.6.0",
+    "lighthouse": "^13.7.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
