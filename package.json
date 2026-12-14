@@ -54,12 +54,12 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "acorn": "^8.19.0",
     "chrome-launcher": "^1.2.3",
     "lighthouse": "^13.7.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
