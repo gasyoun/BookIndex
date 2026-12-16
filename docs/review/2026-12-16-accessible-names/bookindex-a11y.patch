@@ -1,0 +1,45 @@
+diff --git a/src/runtime/legacy.js b/src/runtime/legacy.js
+index e9fb18792098ad616bcd6f6602a974657b0d47ee..4a3c0bc1b74c6c361f7a6caa5f2536f4c0568379 100644
+--- a/src/runtime/legacy.js
++++ b/src/runtime/legacy.js
+@@ -5580,7 +5580,6 @@ function appendListRow(list, row, fallbackType, reverseColumns) {
+   item.className = "name-item" + (isSelected ? " selected" : "") + (itemType === "lexicon_reverse" ? " name-item-reverse" : "");
+   safeSetAttr(item, "role", "button");
+   item.tabIndex = 0;
+-  safeSetAttr(item, "aria-label", `${it.head || ""} (${(it.page_list || []).length})`);
+   item.dataset.head = it.head || "";
+   item.dataset.type = itemType;
+   appendListItemContent(item, it, itemType, currentEntity === "all");
+diff --git a/tests/e2e/ui-review-states.spec.js b/tests/e2e/ui-review-states.spec.js
+index ab4ce9c8c0dd406aff86d55e5256df63b20719c3..775100124b5b62a946000fd2322735f8e06c3181 100644
+--- a/tests/e2e/ui-review-states.spec.js
++++ b/tests/e2e/ui-review-states.spec.js
+@@ -290,3 +290,15 @@ test.describe('UI review states — video gallery (H2577 / PR #213)', () => {
+     expect(shown, 'filtered count in AX spoken text').toBeLessThan(100);
+   });
+ });
++
++test('Названия кнопки палитры и строк указателя включают видимый текст', async ({ page }) => {
++  await page.goto('/aaz-index.html#v4/all/list');
++  await expect(page.locator('#command-palette-btn')).toBeVisible();
++  await expect(page.locator('#name-list .name-item').first()).toBeVisible();
++  const results = await new AxeBuilder({ page })
++    .include('#command-palette-btn')
++    .include('#name-list')
++    .withRules(['label-content-name-mismatch', 'button-name', 'aria-command-name'])
++    .analyze();
++  expect(results.violations).toEqual([]);
++});
+diff --git a/v3_template.html b/v3_template.html
+index 3b00705abbfcb55f84f9c08c1027c6ea5b6b7962..e2935c34a0c8390e6347349dc3dde07a1c62ba2b 100644
+--- a/v3_template.html
++++ b/v3_template.html
+@@ -6673,7 +6673,7 @@
+     <div class="header-search header-search-inline">
+       <div class="header-search-controls">
+         <input id="global-search" type="text" placeholder="Поиск по сайту…" />
+-        <button class="command-palette-btn" id="command-palette-btn" type="button" aria-label="Палитра команд (Ctrl+K)" title="Палитра команд (Ctrl+K)">⌘K</button>
++        <button class="command-palette-btn" id="command-palette-btn" type="button" aria-label="⌘K: палитра команд (Ctrl+K)" title="Палитра команд (Ctrl+K)">⌘K</button>
+       </div>
+       <div class="header-search-results" id="global-search-results"></div>
+     </div>
