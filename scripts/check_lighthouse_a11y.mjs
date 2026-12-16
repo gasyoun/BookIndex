@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
+import { failedAuditIds } from './quality-audit-ids.mjs';
 
 const DEFAULT_BASE_URL = 'https://gasyoun.github.io/BookIndex/';
 
@@ -104,7 +105,9 @@ async function runLighthouse() {
         const score = categories[category]?.score;
         const readable = `${scorePercent(score)} >= ${scorePercent(threshold)}`;
         if (typeof score !== 'number' || score < threshold) {
-          fail(`[lighthouse] ${target.label} ${category} ${readable}`);
+          const ids = failedAuditIds(result?.lhr, category);
+          const reason = ids.length ? `; audits: ${ids.join(', ')}` : '';
+          fail(`[lighthouse] ${target.label} ${category} ${readable}${reason}`);
         } else {
           console.log(`[lighthouse] OK ${target.label} ${category} ${readable}`);
         }
