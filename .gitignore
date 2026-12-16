@@ -30,3 +30,6 @@ dist-runtime/
 .env
 .env.*
 !.env.example
+
+# book-vs-elementy import: raw fetched elementy.ru HTML cache (re-fetchable, not reviewable)
+data/imports/book-vs-elementy/raw/
