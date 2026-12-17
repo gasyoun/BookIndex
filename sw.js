@@ -33,6 +33,7 @@ const EXTERNAL_MEDIA_HOST_SUFFIXES = [
   'samskrtam.ru',
 ];
 
+// Match the unversioned requests made by the standalone app under the dev worker.
 const DATA_MODULE_ASSETS = [
   './data/modules/manifest.json',
   './data/modules/00-metadata.json',
@@ -43,9 +44,10 @@ const DATA_MODULE_ASSETS = [
   './data/modules/14-lexicon.json',
   './data/modules/20-lectures.json',
   './data/modules/21-materials.json',
+  './data/modules/22-crosswalk.json',
   './data/modules/30-scholar.json',
   './data/modules/99-extra.json',
-].map((asset) => `${asset}?v=${SW_BUILD_ID}`);
+].map((asset) => SW_BUILD_ID === 'dev' ? asset : `${asset}?v=${SW_BUILD_ID}`);
 
 const SHELL_ASSETS = [
   './index.html',
