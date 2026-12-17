@@ -580,13 +580,15 @@ function buildItemSchema(type, it, canonicalUrl) {
 
 // Keep track of all pre-rendered paths for sitemap
 const generatedUrls = [];
+const templatesByPrefix = new Map();
 
 function generateFile(filePath, title, metaDesc, canonicalUrl, schemaObj, contentHtml, hydrationHash) {
   const prefix = getRelativePrefix(filePath);
-  let pageHtml = baseTemplate;
-
-  // Adapt relative asset paths
-  pageHtml = adaptRelativePaths(pageHtml, prefix);
+  // The shell only depends on path depth; avoid rescanning it for each page.
+  if (!templatesByPrefix.has(prefix)) {
+    templatesByPrefix.set(prefix, adaptRelativePaths(baseTemplate, prefix));
+  }
+  let pageHtml = templatesByPrefix.get(prefix);
 
   // Set page titles & meta descriptions
   pageHtml = pageHtml.replace(/<title>.*?<\/title>/, `<title>${escapeHtml(title)} | BookIndex</title>`);
