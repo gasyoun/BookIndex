@@ -3777,9 +3777,6 @@ var BookIndex = (function(exports) {
 		const qNorm = normalizeSearchText(q);
 		if (q.length < 2) return [];
 		const scope = normalizeGlobalSearchScope(globalSearchScope);
-		const searchKey = `${getDataSignature()}::${scope}::${q}`;
-		const cached = globalSearchCache.get(searchKey);
-		if (cached) return cached;
 		const out = [];
 		const push = (kind, type, head, meta, lectureIndex, snippet, routeHash = "") => {
 			if (!head) return;
@@ -3856,7 +3853,7 @@ var BookIndex = (function(exports) {
 			}
 		}
 		out.sort((a, b) => a.score - b.score || compareHeadsRu(a.head, b.head));
-		return rememberBoundedCacheValue(globalSearchCache, searchKey, filterGlobalSearchMatchesForScope(out, scope).slice(0, 40), GLOBAL_SEARCH_CACHE_MAX);
+		return filterGlobalSearchMatchesForScope(out, scope).slice(0, 40);
 	}
 	function resetGlobalSearchFuseState() {
 		globalSearchFuse = null;
@@ -4161,13 +4158,16 @@ var BookIndex = (function(exports) {
 		if (routeRecords.length) records.push(...routeRecords.map(enrichGlobalSearchRecord));
 		return records;
 	}
+	function getGlobalSearchDataKey() {
+		return `${getDataSignature()}::${getActiveBook().book_id}::${APP_DATA?.glossary?.length || 0}::${APP_DATA?.lectures?.length || 0}`;
+	}
 	function ensureGlobalSearchFuse() {
 		if (globalSearchFuseDisabled) return false;
 		if (typeof Fuse !== "function") {
 			globalSearchFuseDisabled = true;
 			return false;
 		}
-		const signature = `${getDataSignature()}::${APP_DATA && APP_DATA.glossary ? APP_DATA.glossary.length : 0}::${APP_DATA && APP_DATA.lectures ? APP_DATA.lectures.length : 0}`;
+		const signature = getGlobalSearchDataKey();
 		if (globalSearchFuse && globalSearchFuseSignature === signature) return true;
 		try {
 			const records = buildGlobalSearchFuseRecords();
@@ -4233,7 +4233,7 @@ var BookIndex = (function(exports) {
 		const qNorm = normalizeSearchText(qRaw);
 		if (qNorm.length < 2) return [];
 		const scope = normalizeGlobalSearchScope(globalSearchScope);
-		const searchKey = `${getDataSignature()}::${scope}::${qNorm}`;
+		const searchKey = `${getGlobalSearchDataKey()}::${scope}::${qRaw}`;
 		const cached = globalSearchCache.get(searchKey);
 		if (cached) return cached;
 		let matches = [];
@@ -4403,7 +4403,6 @@ var BookIndex = (function(exports) {
 			const target = e && e.target;
 			if (!target || typeof target.value !== "string") return;
 			globalSearchScope = normalizeGlobalSearchScope(target.value);
-			clearGlobalSearchCaches();
 			const input = document.getElementById("global-search");
 			const q = input ? clampUiInput(input.value || query, MAX_GLOBAL_QUERY_LENGTH) : clampUiInput(query, MAX_GLOBAL_QUERY_LENGTH);
 			if (input && input.value !== q) input.value = q;
