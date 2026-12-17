@@ -5580,7 +5580,6 @@ function appendListRow(list, row, fallbackType, reverseColumns) {
   item.className = "name-item" + (isSelected ? " selected" : "") + (itemType === "lexicon_reverse" ? " name-item-reverse" : "");
   safeSetAttr(item, "role", "button");
   item.tabIndex = 0;
-  safeSetAttr(item, "aria-label", `${it.head || ""} (${(it.page_list || []).length})`);
   item.dataset.head = it.head || "";
   item.dataset.type = itemType;
   appendListItemContent(item, it, itemType, currentEntity === "all");
