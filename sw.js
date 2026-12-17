@@ -114,8 +114,9 @@ async function trimCacheEntries(cacheName, maxEntries) {
 async function putInCache(cacheName, request, response, maxEntries = 0) {
   if (!isCacheableResponse(response)) return response;
   try {
+    const copy = response.clone();
     const cache = await caches.open(cacheName);
-    await cache.put(request, response.clone());
+    await cache.put(request, copy);
     if (maxEntries > 0) {
       await trimCacheEntries(cacheName, maxEntries);
     }
@@ -125,18 +126,18 @@ async function putInCache(cacheName, request, response, maxEntries = 0) {
   return response;
 }
 
-async function networkFirstNavigate(request) {
-  try {
-    const network = await fetch(request);
-    await putInCache(SHELL_CACHE_NAME, request, network, 0);
-    return network;
-  } catch (err) {
+function networkFirstNavigate(event) {
+  const request = event.request;
+  const network = fetch(request);
+  // Let the browser consume the response while its copy is cached.
+  event.waitUntil(network.then((response) => putInCache(SHELL_CACHE_NAME, request, response)).catch(() => {}));
+  return network.catch(async () => {
     const fallback = await matchFromCaches(request, [SHELL_CACHE_NAME, RUNTIME_CACHE_NAME]);
     if (fallback) return fallback;
     const offline = (await caches.match(OFFLINE_URL))
       || await matchFromCaches(OFFLINE_URL, [SHELL_CACHE_NAME, RUNTIME_CACHE_NAME]);
     return offline || Response.error();
-  }
+  });
 }
 
 async function cacheFirst(request, cacheName, maxEntries, fallbackCaches = []) {
@@ -193,7 +194,7 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
 
   if (request.mode === 'navigate' && sameOrigin) {
-    event.respondWith(networkFirstNavigate(request));
+    event.respondWith(networkFirstNavigate(event));
     return;
   }
 
