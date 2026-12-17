@@ -1749,9 +1749,6 @@ function getGlobalSearchMatchesLegacy(query) {
   const qNorm = normalizeSearchText(q);
   if (q.length < 2) return [];
   const scope = normalizeGlobalSearchScope(globalSearchScope);
-  const searchKey = `${getDataSignature()}::${scope}::${q}`;
-  const cached = globalSearchCache.get(searchKey);
-  if (cached) return cached;
   const out = [];
   const push = (kind, type, head, meta, lectureIndex, snippet, routeHash = "") => {
     if (!head) return;
@@ -1828,7 +1825,7 @@ function getGlobalSearchMatchesLegacy(query) {
     }
   }
   out.sort((a, b) => a.score - b.score || compareHeadsRu(a.head, b.head));
-  return rememberBoundedCacheValue(globalSearchCache, searchKey, filterGlobalSearchMatchesForScope(out, scope).slice(0, 40), GLOBAL_SEARCH_CACHE_MAX);
+  return filterGlobalSearchMatchesForScope(out, scope).slice(0, 40);
 }
 function resetGlobalSearchFuseState() {
   globalSearchFuse = null;
@@ -2133,13 +2130,17 @@ function buildGlobalSearchFuseRecords() {
   if (routeRecords.length) records.push(...routeRecords.map(enrichGlobalSearchRecord));
   return records;
 }
+function getGlobalSearchDataKey() {
+  // Index records carry the active book ID, even when the corpus counts are unchanged.
+  return `${getDataSignature()}::${getActiveBook().book_id}::${APP_DATA?.glossary?.length || 0}::${APP_DATA?.lectures?.length || 0}`;
+}
 function ensureGlobalSearchFuse() {
   if (globalSearchFuseDisabled) return false;
   if (typeof Fuse !== "function") {
     globalSearchFuseDisabled = true;
     return false;
   }
-  const signature = `${getDataSignature()}::${APP_DATA && APP_DATA.glossary ? APP_DATA.glossary.length : 0}::${APP_DATA && APP_DATA.lectures ? APP_DATA.lectures.length : 0}`;
+  const signature = getGlobalSearchDataKey();
   if (globalSearchFuse && globalSearchFuseSignature === signature) return true;
   try {
     const records = buildGlobalSearchFuseRecords();
@@ -2205,7 +2206,8 @@ function getGlobalSearchMatches(query) {
   const qNorm = normalizeSearchText(qRaw);
   if (qNorm.length < 2) return [];
   const scope = normalizeGlobalSearchScope(globalSearchScope);
-  const searchKey = `${getDataSignature()}::${scope}::${qNorm}`;
+  // Exact fallback matches use the raw spelling even when Fuse normalizes it.
+  const searchKey = `${getGlobalSearchDataKey()}::${scope}::${qRaw}`;
   const cached = globalSearchCache.get(searchKey);
   if (cached) return cached;
   let matches = [];
@@ -2375,7 +2377,7 @@ function appendGlobalSearchScopeControl(box, query = "") {
     const target = e && e.target;
     if (!target || typeof target.value !== "string") return;
     globalSearchScope = normalizeGlobalSearchScope(target.value);
-    clearGlobalSearchCaches();
+    // Scope filters results without changing the index; the result keys include scope.
     const input = document.getElementById("global-search");
     const q = input ? clampUiInput(input.value || query, MAX_GLOBAL_QUERY_LENGTH) : clampUiInput(query, MAX_GLOBAL_QUERY_LENGTH);
     if (input && input.value !== q) input.value = q;

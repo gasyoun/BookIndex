@@ -3490,6 +3490,8 @@
   .home-panel-inner {
     margin: 0 auto;
     max-width: 1200px;
+    width: 100%;
+    min-width: 0;
     padding: var(--home-inner-padding, 16px 22px);
   }
   .home-tasks {
@@ -3598,9 +3600,6 @@
     color: var(--muted, #6d645a);
     font-size: 11px;
     padding: 2px 2px 0;
-  }
-  @media (max-width: 820px) {
-    .home-tasks-grid { grid-template-columns: 1fr; }
   }
   .home-stats-hero {
     background: linear-gradient(135deg, #5a3818, #8a7050);
@@ -6445,6 +6444,12 @@
   .name-item { border-bottom-color: var(--line-soft); }
   .name-item:hover { background: var(--surface-soft); }
   .name-item.selected { background: var(--surface-soft-2); }
+  @media (max-width: 820px) {
+    .home-tasks-grid { grid-template-columns: minmax(0, 1fr); }
+    .home-stats-head { flex-wrap: wrap; }
+    .home-export-btn { white-space: normal; }
+    .home-howto-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  }
   /* ========= МОБИЛЬНАЯ АДАПТИВНОСТЬ ========= */
   @media (max-width: 900px) {
     body { padding: 8px 10px; }

@@ -17,7 +17,7 @@
 <meta name="citation_language" content="ru" />
 <meta name="citation_publisher" content="BookIndex Digital Humanities Project" />
 <meta name="citation_technical_report_number" content="v4.3.1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E/4HjrZVtGxrtvRYm3cfin5KaE5aeJWknjkZOytjZO8=' 'sha256-RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=' 'sha256-1tIMHeF2F13Dm8EH4M/GLG+e4uEFIyZL0ICBzfG3esQ=' 'sha256-qoHsAZ7R+KrgXfNOKwRfwBlaBjieDiefPc+/5+pZ0AE='; worker-src 'self' blob:; style-src 'self' 'sha256-GB7KCH3nrzNWhQ1hI1NuXjHI2y3bXLy3b7gQiJe4lY0='; style-src-elem 'self' 'sha256-GB7KCH3nrzNWhQ1hI1NuXjHI2y3bXLy3b7gQiJe4lY0='; style-src-attr 'none'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data: https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E/4HjrZVtGxrtvRYm3cfin5KaE5aeJWknjkZOytjZO8=' 'sha256-RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=' 'sha256-s7nG8f4LdoUH/+aEqsM/lojmoA1Qiy5jyjjBcUWHbD8=' 'sha256-VQ16FoMriYu/XLnwf1qs59twLki+M10M8CNgqYIK/q8='; worker-src 'self' blob:; style-src 'self' 'sha256-oqQGwl+5W5fwPqEOrSKDMuBTae5LeoHXrmBJFzYiHYo='; style-src-elem 'self' 'sha256-oqQGwl+5W5fwPqEOrSKDMuBTae5LeoHXrmBJFzYiHYo='; style-src-attr 'none'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data: https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#5a3818">
 <meta name="color-scheme" content="light">
 <meta name="application-name" content="BookIndex">
@@ -3513,6 +3513,8 @@
   .home-panel-inner {
     margin: 0 auto;
     max-width: 1200px;
+    width: 100%;
+    min-width: 0;
     padding: var(--home-inner-padding, 16px 22px);
   }
   .home-tasks {
@@ -3621,9 +3623,6 @@
     color: var(--muted, #6d645a);
     font-size: 11px;
     padding: 2px 2px 0;
-  }
-  @media (max-width: 820px) {
-    .home-tasks-grid { grid-template-columns: 1fr; }
   }
   .home-stats-hero {
     background: linear-gradient(135deg, #5a3818, #8a7050);
@@ -6468,6 +6467,12 @@
   .name-item { border-bottom-color: var(--line-soft); }
   .name-item:hover { background: var(--surface-soft); }
   .name-item.selected { background: var(--surface-soft-2); }
+  @media (max-width: 820px) {
+    .home-tasks-grid { grid-template-columns: minmax(0, 1fr); }
+    .home-stats-head { flex-wrap: wrap; }
+    .home-export-btn { white-space: normal; }
+    .home-howto-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  }
   /* ========= МОБИЛЬНАЯ АДАПТИВНОСТЬ ========= */
   @media (max-width: 900px) {
     body { padding: 8px 10px; }
@@ -6770,7 +6775,7 @@
 {
   "mode": "modules",
   "version": 1,
-  "build_id": "9a1b499c1812",
+  "build_id": "f1629dde74af",
   "base_url": "./data/modules/",
   "modules": [
     {
@@ -7088,7 +7093,7 @@ var BookIndex = (function(exports) {
 	var APP_DATA_GLOBAL_FALLBACK_KEY = "__APP_DATA_STRING__";
 	var APP_DATA_MODULES_BASE_URL = "./data/modules/";
 	var KWIC_MAX_ROWS$1 = 1200;
-	var APP_BUILD_ID$1 = "9a1b499c1812";
+	var APP_BUILD_ID$1 = "f1629dde74af";
 	var NORMALIZE_CACHE_LIMIT = 5e3;
 	var APP_DATA$1 = null;
 	var LABELS$1 = null;
@@ -8014,8 +8019,8 @@ var BookIndex = (function(exports) {
 		const base = String(manifest && manifest.base_url || "./data/modules/");
 		const rootUrl = typeof document !== "undefined" && document.baseURI ? document.baseURI : typeof location !== "undefined" && location.href ? location.href : "http://localhost/";
 		const url = new URL(String(file || ""), new URL(base, rootUrl));
-		const buildId = String(manifest && manifest.build_id || "9a1b499c1812").trim();
-		if (buildId && buildId !== "9a1b499c1812") url.searchParams.set("v", buildId);
+		const buildId = String(manifest && manifest.build_id || "f1629dde74af").trim();
+		if (buildId && buildId !== "f1629dde74af") url.searchParams.set("v", buildId);
 		return url.href;
 	}
 	async function fetchAppDataModule(manifest, file) {
@@ -10712,9 +10717,6 @@ var BookIndex = (function(exports) {
 		const qNorm = normalizeSearchText(q);
 		if (q.length < 2) return [];
 		const scope = normalizeGlobalSearchScope(globalSearchScope);
-		const searchKey = `${getDataSignature()}::${scope}::${q}`;
-		const cached = globalSearchCache.get(searchKey);
-		if (cached) return cached;
 		const out = [];
 		const push = (kind, type, head, meta, lectureIndex, snippet, routeHash = "") => {
 			if (!head) return;
@@ -10791,7 +10793,7 @@ var BookIndex = (function(exports) {
 			}
 		}
 		out.sort((a, b) => a.score - b.score || compareHeadsRu(a.head, b.head));
-		return rememberBoundedCacheValue(globalSearchCache, searchKey, filterGlobalSearchMatchesForScope(out, scope).slice(0, 40), GLOBAL_SEARCH_CACHE_MAX);
+		return filterGlobalSearchMatchesForScope(out, scope).slice(0, 40);
 	}
 	function resetGlobalSearchFuseState() {
 		globalSearchFuse = null;
@@ -11096,13 +11098,16 @@ var BookIndex = (function(exports) {
 		if (routeRecords.length) records.push(...routeRecords.map(enrichGlobalSearchRecord));
 		return records;
 	}
+	function getGlobalSearchDataKey() {
+		return `${getDataSignature()}::${getActiveBook().book_id}::${APP_DATA?.glossary?.length || 0}::${APP_DATA?.lectures?.length || 0}`;
+	}
 	function ensureGlobalSearchFuse() {
 		if (globalSearchFuseDisabled) return false;
 		if (typeof Fuse !== "function") {
 			globalSearchFuseDisabled = true;
 			return false;
 		}
-		const signature = `${getDataSignature()}::${APP_DATA && APP_DATA.glossary ? APP_DATA.glossary.length : 0}::${APP_DATA && APP_DATA.lectures ? APP_DATA.lectures.length : 0}`;
+		const signature = getGlobalSearchDataKey();
 		if (globalSearchFuse && globalSearchFuseSignature === signature) return true;
 		try {
 			const records = buildGlobalSearchFuseRecords();
@@ -11168,7 +11173,7 @@ var BookIndex = (function(exports) {
 		const qNorm = normalizeSearchText(qRaw);
 		if (qNorm.length < 2) return [];
 		const scope = normalizeGlobalSearchScope(globalSearchScope);
-		const searchKey = `${getDataSignature()}::${scope}::${qNorm}`;
+		const searchKey = `${getGlobalSearchDataKey()}::${scope}::${qRaw}`;
 		const cached = globalSearchCache.get(searchKey);
 		if (cached) return cached;
 		let matches = [];
@@ -11338,7 +11343,6 @@ var BookIndex = (function(exports) {
 			const target = e && e.target;
 			if (!target || typeof target.value !== "string") return;
 			globalSearchScope = normalizeGlobalSearchScope(target.value);
-			clearGlobalSearchCaches();
 			const input = document.getElementById("global-search");
 			const q = input ? clampUiInput(input.value || query, MAX_GLOBAL_QUERY_LENGTH) : clampUiInput(query, MAX_GLOBAL_QUERY_LENGTH);
 			if (input && input.value !== q) input.value = q;
@@ -11958,7 +11962,7 @@ var BookIndex = (function(exports) {
 		if (typeof window === "undefined" || typeof navigator === "undefined") return;
 		if (!("serviceWorker" in navigator)) return;
 		const buildIdRaw = String(APP_BUILD_ID || "").trim();
-		const swUrl = `./sw.js?v=${encodeURIComponent(buildIdRaw && buildIdRaw !== "9a1b499c1812" ? buildIdRaw : "dev")}`;
+		const swUrl = `./sw.js?v=${encodeURIComponent(buildIdRaw && buildIdRaw !== "f1629dde74af" ? buildIdRaw : "dev")}`;
 		const register = () => {
 			const hadController = !!navigator.serviceWorker.controller;
 			navigator.serviceWorker.register(swUrl, {
