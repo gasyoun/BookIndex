@@ -498,24 +498,16 @@
     return out;
   }
 
-  function semanticNeighbours(data, entity, index) {
-    const out = [];
-    const links = data.semantic_links && typeof data.semantic_links === 'object' ? data.semantic_links : {};
-    const rows = asArray(links[entity.head]);
-    for (let i = 0; i < rows.length; i += 1) {
-      const head = text(rows[i] && rows[i].head);
-      if (!head) continue;
-      const score = Number(rows[i].score);
-      const known = index.get(head);
-      out.push({
-        head,
-        type: known ? known.type : 'subject_index',
-        relation: 'semantic',
-        weight: Number.isFinite(score) ? score * 5 : 0,
-        shared: Number(rows[i].shared) || 0,
-      });
-    }
-    return out;
+  // HOLD: Legacy semantic_links used digits of display-page strings as pages.
+  // Do not re-enable until a regenerated, book-scoped graph passes acceptance.
+  function semanticNeighbours() {
+    return [];
+  }
+
+  function semanticNotice(relation) {
+    if (relation === 'semantic') return 'Семантические связи приостановлены до проверки данных. Другие связи не подставляются.';
+    if (relation === 'all') return 'Семантические связи приостановлены до проверки данных. Показаны только доступные эвристические cross_links.';
+    return '';
   }
 
   function neighboursOf(data, index, head, relation) {
@@ -1062,10 +1054,11 @@
     }
 
     function entityDetailHtml(map) {
-      const relLabel = { all: 'все', cross: 'cross_links', semantic: 'semantic_links' };
+      const relLabel = { all: 'cross_links (эвристика)', cross: 'cross_links (эвристика)', semantic: 'semantic_links (HOLD)' };
       return [
         `<h4 class="rmap-detail-title">${escape(map.centre.head)}</h4>`,
         `<p class="rmap-detail-note">Тип: ${escape(map.centre.type)} · связи: ${escape(relLabel[currentRelation] || currentRelation)} · круг: ${String(currentDepth)}. Клик по узлу переносит центр карты, клик по центру открывает карточку.</p>`,
+        semanticNotice(currentRelation) ? `<p class="rmap-muted" data-role="rmap-semantic-warning">${escape(semanticNotice(currentRelation))}</p>` : '',
         '<ul class="rmap-metrics">',
         `<li>первый круг: <strong>${String(map.first.length)}</strong></li>`,
         `<li>второй круг: <strong>${String(map.second.length)}</strong></li>`,
@@ -1312,7 +1305,7 @@
         if (summary) {
           summary.textContent = `${map.first.length} связей 1-го круга · ${map.second.length} 2-го · ${map.videos.length} видео`;
         }
-        if (empty) empty.hidden = !!map.first.length;
+        if (empty) empty.hidden = currentRelation === 'semantic' || !!map.first.length;
         return;
       }
 

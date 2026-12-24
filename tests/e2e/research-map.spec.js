@@ -120,18 +120,53 @@ test.describe('VIZ-08 · исследовательская карта (H1821)',
     await expect(page.locator('.rmap-detail-note')).toContainText('круг: 2');
   });
 
-  test('тип связей переключается между cross_links и semantic_links', async ({ page }) => {
+  test('семантические связи приостановлены, cross_links остаются доступны', async ({ page }) => {
     await openMap(page, '?mode=entity&entity=%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9');
+    const warning = page.locator('[data-role="rmap-semantic-warning"]');
+    const heads = () => page.locator('.rmap-detail [data-recentre]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-recentre')).sort());
+    await expect(warning).toContainText('эвристические cross_links');
+    await expect(page.locator('.rmap-spoke-semantic')).toHaveCount(0);
+    await page.locator('[data-role="rmap-depth"]').check();
+    await expect(page).toHaveURL(/depth=2/);
+    const secondTitles = () => page.locator('.rmap-node-second title').evaluateAll(nodes => nodes.map(node => node.textContent).sort());
+    const allHeads = await heads();
+    const allSecondTitles = await secondTitles();
+    expect(allSecondTitles.length).toBeGreaterThan(0);
+
     await page.locator('[data-role="rmap-rel"]').selectOption('cross');
     await expect(page).toHaveURL(/rel=cross/);
     await expect(page.locator('.rmap-detail-note')).toContainText('cross_links');
     const crossCount = await page.locator('.rmap-node-entity').count();
     expect(crossCount).toBeGreaterThan(0);
+    expect(await heads()).toEqual(allHeads);
+    expect(await secondTitles()).toEqual(allSecondTitles);
     await expect(page.locator('.rmap-spoke-semantic')).toHaveCount(0);
+    await expect(warning).toHaveCount(0);
 
     await page.locator('[data-role="rmap-rel"]').selectOption('semantic');
     await expect(page).toHaveURL(/rel=semantic/);
-    expect(await page.locator('.rmap-spoke-semantic').count()).toBeGreaterThan(0);
+    await expect(warning).toContainText('Другие связи не подставляются');
+    await expect(page.locator('.rmap-spoke-semantic')).toHaveCount(0);
+    await expect(page.locator('.rmap-spoke-cross')).toHaveCount(0);
+    await expect(page.locator('.rmap-node-entity')).toHaveCount(0);
+  });
+
+  test('старый URL semantic не показывает неподтвержденный граф после перезагрузки', async ({ page }) => {
+    await openMap(page, `?mode=entity&entity=${encodeURIComponent('Аванесов Р. И.')}&rel=semantic&depth=2`);
+    const warning = page.locator('[data-role="rmap-semantic-warning"]');
+    await expect(page.locator('.rmap-detail-title')).toHaveText('Аванесов Р. И.');
+    await expect(page.locator('[data-role="rmap-depth"]')).toBeChecked();
+    await expect(warning).toContainText('Другие связи не подставляются');
+    await expect(page.locator('.rmap-node-entity')).toHaveCount(0);
+    await expect(page.locator('.rmap-spoke-semantic')).toHaveCount(0);
+    await expect(page.locator('.rmap-spoke-second')).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.locator('.viz-research-map')).toBeVisible({ timeout: 30000 });
+    await expect(page).toHaveURL(/rel=semantic/);
+    await expect(warning).toContainText('Другие связи не подставляются');
+    await expect(page.locator('.rmap-node-entity')).toHaveCount(0);
+    await expect(page.locator('.rmap-spoke-second')).toHaveCount(0);
   });
 
   test('клик по узлу переносит центр карты (обход графа через URL)', async ({ page }) => {
