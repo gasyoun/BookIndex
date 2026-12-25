@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "generated_utc": "2026-12-25T13:27Z",
+  "verdict": "tests",
+  "tests": {
+    "tests/unit/test_check_encoding.py": "unreviewed",
+    "tests/unit/test_explain_lexicon_reverse_divergence.py": "unreviewed",
+    "tests/unit/test_issue_quality_guard.py": "unreviewed",
+    "tests/unit/test_kwic_r1.py": "unreviewed",
+    "tests/unit/test_prerender_determinism.py": "unreviewed",
+    "tests/unit/test_repo_invariants.py": "unreviewed",
+    "tests/unit/test_validate_video_catalog.py": "unreviewed",
+    "tests/unit/test_video_catalog_public.py": "unreviewed",
+    "tools/test_manifest_gate.py": "unreviewed"
+  }
+}
