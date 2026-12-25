@@ -7,6 +7,8 @@ const RUNTIME_CACHE_NAME = `${CACHE_PREFIX}-runtime-v1`;
 const TILE_CACHE_NAME = `${CACHE_PREFIX}-tiles-v1`;
 const MEDIA_CACHE_NAME = `${CACHE_PREFIX}-media-v1`;
 const OFFLINE_URL = './index.html';
+// Never serve a legacy copy of the unverified semantic-graph consumer.
+const RESEARCH_MAP_PATH = new URL('./scripts/viz/research-map.js', self.location.href).pathname;
 
 const MAX_RUNTIME_ENTRIES = 180;
 const MAX_TILE_ENTRIES = 1000;
@@ -104,6 +106,15 @@ async function matchFromCaches(request, cacheNames) {
   return null;
 }
 
+async function evictLegacyResearchMap(cacheName) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  await Promise.all(keys.filter((request) => {
+    const url = new URL(request.url);
+    return url.origin === self.location.origin && url.pathname === RESEARCH_MAP_PATH;
+  }).map((request) => cache.delete(request)));
+}
+
 async function trimCacheEntries(cacheName, maxEntries) {
   if (!maxEntries || maxEntries <= 0) return;
   const cache = await caches.open(cacheName);
@@ -185,6 +196,10 @@ self.addEventListener('activate', (event) => {
         .filter((key) => key.startsWith(`${CACHE_PREFIX}-`) && !keep.has(key))
         .map((key) => caches.delete(key))
     );
+    // Preserve other offline assets; evict only review-sensitive map scripts.
+    await Promise.all([SHELL_CACHE_NAME, RUNTIME_CACHE_NAME].map((cacheName) =>
+      evictLegacyResearchMap(cacheName).catch(() => {})
+    ));
     await self.clients.claim();
   })());
 });
@@ -194,6 +209,14 @@ self.addEventListener('fetch', (event) => {
   if (!request || request.method !== 'GET') return;
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
+
+  // This consumer is unsafe if loaded from an earlier release. The old
+  // runtime cache persists across builds; neither stale nor offline fallback
+  // is allowed for this exact script (including old query-string variants).
+  if (sameOrigin && url.pathname === RESEARCH_MAP_PATH) {
+    event.respondWith(fetch(request, { cache: 'no-store' }).catch(() => Response.error()));
+    return;
+  }
 
   if (request.mode === 'navigate' && sameOrigin) {
     event.respondWith(networkFirstNavigate(event));
