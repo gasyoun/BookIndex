@@ -1,0 +1,1 @@
+- **Critical npm alerts closed (27-12-2026, Opus 5.6 `claude-opus-5-6`).** The Svelte pilot in `experimental/svelte-pilot` moves to `vite` ^6.4.6 and `@sveltejs/vite-plugin-svelte` ^5.
