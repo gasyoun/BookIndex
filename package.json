@@ -59,7 +59,7 @@
     "chrome-launcher": "^1.2.3",
     "lighthouse": "^13.9.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
